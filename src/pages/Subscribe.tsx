@@ -22,10 +22,11 @@ export default function Subscribe() {
   const config = {
     reference: (new Date()).getTime().toString(),
     email: user?.email || '',
-    amount: 1000, // GHS 10.00 (Paystack uses pesewas)
+    amount: 1000, // GHS 10.00
     publicKey: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || '',
     currency: 'GHS',
-    plan: 'PLN_zyxh1nqbovhpo3t', // <-- YOUR ACTUAL PLAN CODE
+    // ⚠️ MAKE SURE TO REPLACE THIS WITH YOUR ACTUAL PLAN CODE
+    plan: 'PLN_xxxxxxxxx', 
   };
 
   const initializePayment = usePaystackPayment(config);
@@ -36,14 +37,16 @@ export default function Subscribe() {
     const response = await fetch('/api/verify-subscription', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ reference: reference.reference, sellerId: seller.id }),
+      body: JSON.stringify({ reference: reference.reference, sellerId: seller?.id }),
     });
 
     if (response.ok) {
       toast.success('Subscription activated successfully!', { id: "sub" });
       setTimeout(() => navigate('/seller'), 1500);
     } else {
-      toast.error('Verification failed. Contact support.', { id: "sub" });
+      // This will now show the exact error from the server!
+      const data = await response.json();
+      toast.error(data.error || 'Verification failed. Contact support.', { id: "sub" });
     }
   };
 
