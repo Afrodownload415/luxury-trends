@@ -1,4 +1,5 @@
-import { useState, FormEvent } from 'react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
 
@@ -16,18 +17,13 @@ export default function Register() {
     setMessage('');
     setLoading(true);
 
-    // Create user in Supabase
-    const { data, error } = await supabase.auth.signUp({
-      email: email,
-      password: password,
-    });
+    const { data, error } = await supabase.auth.signUp({ email, password });
 
     setLoading(false);
 
     if (error) {
       setError(error.message);
     } else if (data.user) {
-      // Success!
       setMessage('Account created successfully! Redirecting to login...');
       setTimeout(() => navigate('/login'), 2000);
     }

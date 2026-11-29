@@ -1,6 +1,7 @@
-import { useState, FormEvent } from 'react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { supabase } from '../supabase'; // Importing our connection file
+import { supabase } from '../supabase';
 
 export default function Login() {
   const [email, setEmail] = useState('');
@@ -10,25 +11,19 @@ export default function Login() {
   const navigate = useNavigate();
 
   async function handleSubmit(e: FormEvent) {
-    e.preventDefault(); // Prevents the page from refreshing
+    e.preventDefault();
     setError('');
     setLoading(true);
 
-    // 1. Talk to Supabase
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: email,
-      password: password,
-    });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
     setLoading(false);
 
-    // 2. Check for errors
     if (error) {
       setError(error.message);
       return;
     }
 
-    // 3. Success! Send them to the Home page
     if (data.user) {
       alert("Login successful! Welcome back.");
       navigate('/'); 
@@ -69,7 +64,6 @@ export default function Login() {
             />
           </div>
 
-          {/* Show error message if login fails */}
           {error && <p className="text-red-500 text-sm">{error}</p>}
 
           <button 

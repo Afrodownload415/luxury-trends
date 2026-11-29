@@ -1,10 +1,9 @@
-import { useState, FormEvent } from 'react';
+import { useState } from 'react';
+import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
-import { useAuth } from '../contexts/AuthContext';
 
 export default function UploadProduct() {
-  const { user } = useAuth();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
@@ -30,19 +29,13 @@ export default function UploadProduct() {
       }
 
       const { error: dbError } = await supabase.from('products').insert({
-        title, 
-        description, 
-        price: parseFloat(price), 
-        currency: 'GHS', 
-        status: 'approved', 
-        image_url: imageUrl,
-        seller_id: user?.id // <-- SAVES THE SELLER ID
+        title, description, price: parseFloat(price), currency: 'GHS', status: 'approved', image_url: imageUrl
       });
 
       if (dbError) throw dbError;
 
       alert('Product uploaded successfully!');
-      navigate('/seller');
+      navigate('/shop');
     } catch (err: any) {
       setError(err.message);
     } finally {
