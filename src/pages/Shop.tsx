@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import { supabase } from '../supabase';
+import { useAuth } from '../contexts/AuthContext';
 
 interface Product {
   id: string;
@@ -11,8 +13,10 @@ interface Product {
 }
 
 export default function Shop() {
+  const { user } = useAuth();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     async function fetchProducts() {
@@ -21,11 +25,7 @@ export default function Shop() {
         .select('*')
         .eq('status', 'approved'); 
 
-      if (error) {
-        console.error('Error fetching products:', error);
-      } else {
-        setProducts(data || []);
-      }
+      if (!error) setProducts(data || []);
       setLoading(false);
     }
     fetchProducts();
@@ -33,16 +33,46 @@ export default function Shop() {
 
   return (
     <div className="bg-[#FAF7F0] min-h-screen font-sans text-gray-900">
-      {/* HEADER WITH CART LINK */}
-      <header className="flex justify-between items-center px-8 py-6 border-b border-gray-200">
+      <header className="flex justify-between items-center px-8 py-6 border-b border-gray-200 relative">
         <Link to="/" className="text-2xl font-serif tracking-widest font-bold">
           LUXURY <span className="text-[#C6A667]">TRENDS</span>
         </Link>
+        
         <nav className="hidden md:flex space-x-8 text-sm font-medium">
           <Link to="/shop" className="text-[#C6A667]">Shop</Link>
-          <Link to="/cart" className="hover:text-[#C6A667] font-bold text-black border-b border-black">Cart</Link>
           <Link to="/sellers" className="hover:text-[#C6A667]">Sellers</Link>
+          <Link to="/about" className="hover:text-[#C6A667]">About</Link>
         </nav>
+
+        <div className="hidden md:block">
+          {user ? (
+            <Link to="/seller" className="text-sm border border-black px-6 py-2 hover:bg-black hover:text-white transition">Dashboard</Link>
+          ) : (
+            <Link to="/login" className="text-sm border border-black px-6 py-2 hover:bg-black hover:text-white transition">Become a Seller</Link>
+          )}
+        </div>
+
+        <button className="md:hidden text-gray-900" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
+          {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
+        </button>
+
+        {isMobileMenuOpen && (
+          <div className="absolute top-full left-0 w-full bg-[#FAF7F0] border-b border-gray-200 flex flex-col p-4 space-y-4 shadow-md z-50 md:hidden">
+            <Link to="/shop" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium">Shop</Link>
+            <Link to="/sellers" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium">Sellers</Link>
+            <Link to="/about" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium">About</Link>
+            <hr className="border-gray-200" />
+            {user ? (
+              <Link to="/seller" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium text-[#C6A667]">
+                Seller Dashboard
+              </Link>
+            ) : (
+              <Link to="/login" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium text-[#C6A667]">
+                Become a Seller / Login
+              </Link>
+            )}
+          </div>
+        )}
       </header>
 
       <main className="max-w-7xl mx-auto px-8 py-12">
@@ -54,7 +84,6 @@ export default function Shop() {
         ) : products.length === 0 ? (
           <div className="bg-white border border-gray-200 p-12 text-center shadow-sm">
             <p className="text-gray-500 font-serif text-xl mb-2">Coming Soon</p>
-            <p className="text-sm text-gray-400">Sellers will be able to upload products here soon.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
