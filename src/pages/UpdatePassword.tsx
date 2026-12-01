@@ -1,0 +1,67 @@
+import { useState } from 'react';
+import type { FormEvent } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { supabase } from '../supabase';
+
+export default function UpdatePassword() {
+  const [password, setPassword] = useState('');
+  const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError('');
+    setMessage('');
+    setLoading(true);
+
+    // Update the user's password in Supabase
+    const { error } = await supabase.auth.updateUser({
+      password: password,
+    });
+
+    setLoading(false);
+
+    if (error) {
+      setError(error.message);
+    } else {
+      setMessage('Password updated successfully! Redirecting to login...');
+      setTimeout(() => navigate('/login'), 2000);
+    }
+  }
+
+  return (
+    <div className="min-h-screen bg-[#FAF7F0] flex flex-col items-center justify-center px-4">
+      <h1 className="text-4xl font-serif mb-8 text-ink">Set New Password</h1>
+      
+      <div className="bg-white p-8 border border-gray-200 shadow-sm w-full max-w-md">
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">New Password</label>
+            <input 
+              type="password" 
+              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-[#C6A667] transition-colors"
+              required
+              minLength={6}
+            />
+          </div>
+
+          {error && <p className="text-red-500 text-sm">{error}</p>}
+          {message && <p className="text-green-600 text-sm">{message}</p>}
+
+          <button 
+            type="submit" 
+            disabled={loading}
+            className="w-full bg-[#C6A667] text-white py-3 tracking-wide hover:bg-[#B5955A] transition-colors mt-2 disabled:opacity-50"
+          >
+            {loading ? 'Updating...' : 'Update Password'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
