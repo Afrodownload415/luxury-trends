@@ -28,14 +28,20 @@ export default function UploadProduct() {
         imageUrl = data.publicUrl;
       }
 
+      // THIS IS THE CRUCIAL PART: status must be 'pending'
       const { error: dbError } = await supabase.from('products').insert({
-        title, description, price: parseFloat(price), currency: 'GHS', status: 'approved', image_url: imageUrl
+        title: title, 
+        description: description, 
+        price: parseFloat(price), 
+        currency: 'GHS', 
+        status: 'pending', 
+        image_url: imageUrl
       });
 
       if (dbError) throw dbError;
 
-      alert('Product uploaded successfully!');
-      navigate('/shop');
+      alert('Product uploaded successfully! It is now pending admin approval.');
+      navigate('/seller'); // Go back to dashboard instead of shop
     } catch (err: any) {
       setError(err.message);
     } finally {
