@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useState, useEffect } from 'react';
 import type { ReactNode } from 'react';
 
 export interface CartItem {
@@ -21,7 +21,16 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
-  const [cart, setCart] = useState<CartItem[]>([]);
+  // Load cart from local storage if it exists
+  const [cart, setCart] = useState<CartItem[]>(() => {
+    const saved = localStorage.getItem('luxury_cart');
+    return saved ? JSON.parse(saved) : [];
+  });
+
+  // Save to local storage whenever cart changes
+  useEffect(() => {
+    localStorage.setItem('luxury_cart', JSON.stringify(cart));
+  }, [cart]);
 
   const addToCart = (item: Omit<CartItem, 'quantity'>) => {
     setCart((prev) => {
