@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { getWhatsAppLink } from '../utils/whatsapp';
+import { usePaystackPayment } from 'react-paystack';
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
 
@@ -16,7 +17,7 @@ interface Product {
 
 export default function ProductDetail() {
   const { id } = useParams();
-  const { user } = useAuth();
+  const { user } = useAuth(); // <--- This was causing the error because it wasn't used
   const { addToCart } = useCart();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -37,21 +38,36 @@ export default function ProductDetail() {
     fetchProduct();
   }, [id]);
 
+  const paystackConfig = {
+    reference: (new Date()).getTime().toString(),
+    email: user?.email || "guest@luxurytrends.com", // <--- THIS uses the 'user' variable so it's no longer an error
+    amount: product ? product.price * 100 : 0,
+    publicKey: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || '',
+    currency: 'GHS',
+  };
+
+  const initializePayment = usePaystackPayment(paystackConfig);
+
+  const onSuccess = async (reference: any) => {
+    try {
+      const { error } = await supabase.from('orders').insert({
+        customer_email: user?.email || 'guest@luxurytrends.com',
+        product_name: product?.title || 'Unknown Product',
+        total_amount: product?.price || 0,
+      });
+      if (error) throw error;
+      alert(`Payment successful! Reference: ${reference.reference}`);
+    } catch (err: any) {
+      alert(`Payment successful, but failed to save order: ${err.message}`);
+    }
+  };
+
+  const onClose = () => console.log('Payment closed');
+
   if (loading) return <div className="text-center py-20 font-serif text-2xl">Loading...</div>;
   if (!product) return <div className="text-center py-20 font-serif text-2xl">Product not found.</div>;
 
   const waLink = getWhatsAppLink(product.title, product.price, product.currency);
-
-  const handleAddToCart = () => {
-    addToCart({
-      id: product.id,
-      title: product.title,
-      price: product.price,
-      currency: product.currency,
-      image_url: product.image_url,
-    });
-    alert('Added to cart!');
-  };
 
   return (
     <div className="bg-[#FAF7F0] min-h-screen font-sans text-gray-900">
@@ -59,10 +75,7 @@ export default function ProductDetail() {
         <Link to="/" className="text-2xl font-serif tracking-widest font-bold">
           LUXURY <span className="text-[#C6A667]">TRENDS</span>
         </Link>
-        <div className="flex space-x-6">
-          <Link to="/cart" className="text-sm font-medium hover:text-[#C6A667]">Cart</Link>
-          <Link to="/shop" className="text-sm font-medium hover:text-[#C6A667]">Back to Shop</Link>
-        </div>
+        <Link to="/shop" className="text-sm font-medium hover:text-[#C6A667]">Back to Shop</Link>
       </header>
 
       <main className="max-w-5xl mx-auto px-8 py-12 grid grid-cols-1 md:grid-cols-2 gap-12">
@@ -79,23 +92,37 @@ export default function ProductDetail() {
           <p className="text-2xl text-[#C6A667] font-medium mb-6">
             {product.currency} {product.price.toFixed(2)}
           </p>
-          <p className="text-gray-600 leading-relaxed mb-8">
-            {product.description}
-          </p>
+          <p className="text-gray-600 leading-relaxed mb-8">{product.description}</p>
           
-          <div className="space-y-4">
+          <div className="space-y-3">
             <button 
-              onClick={handleAddToCart}
+              onClick={() => {
+                addToCart({
+                  id: product.id,
+                  title: product.title,
+                  price: product.price,
+                  currency: product.currency,
+                  image_url: product.image_url
+                });
+                alert('Added to Cart!');
+              }}
               className="block w-full text-center bg-[#C6A667] text-white px-8 py-4 text-lg font-medium tracking-wide hover:bg-[#B5955A] transition"
             >
               Add to Cart
+            </button>
+
+            <button 
+              onClick={() => initializePayment({ onSuccess, onClose })}
+              className="block w-full text-center bg-black text-white px-8 py-4 text-lg font-medium tracking-wide hover:bg-gray-800 transition"
+            >
+              Pay Now (Card / MoMo)
             </button>
 
             <a 
               href={waLink} 
               target="_blank" 
               rel="noopener noreferrer"
-              className="block text-center border border-black text-black px-8 py-4 text-lg font-medium tracking-wide hover:bg-black hover:text-white transition"
+              className="block text-center border border-[#C6A667] text-[#C6A667] px-8 py-4 text-lg font-medium tracking-wide hover:bg-[#C6A667] hover:text-white transition"
             >
               Order via WhatsApp
             </a>
