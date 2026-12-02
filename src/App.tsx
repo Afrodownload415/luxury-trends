@@ -11,6 +11,9 @@ import UpdatePassword from './pages/UpdatePassword';
 import Sellers from './pages/Sellers';
 import About from './pages/About';
 import AdminDashboard from './pages/AdminDashboard';
+import MyOrders from './pages/MyOrders';
+import Cart from './pages/Cart';
+import Checkout from './pages/Checkout';
 
 function App() {
   return (
@@ -27,6 +30,9 @@ function App() {
       <Route path="/seller" element={<SellerDashboard />} />
       <Route path="/seller/upload" element={<UploadProduct />} />
       <Route path="/admin" element={<AdminDashboard />} />
+      <Route path="/my-orders" element={<MyOrders />} />
+      <Route path="/cart" element={<Cart />} />
+      <Route path="/checkout" element={<Checkout />} />
     </Routes>
   );
 }
