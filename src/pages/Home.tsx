@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ShoppingCart } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useCart } from '../contexts/CartContext';
 import { supabase } from '../supabase';
 
 export default function Home() {
   const { user } = useAuth();
+  const { cart } = useCart();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const handleLogout = async () => {
@@ -27,11 +29,21 @@ export default function Home() {
           <Link to="/about" className="hover:text-[#C6A667]">About</Link>
         </nav>
         
-        {/* Desktop Auth Button */}
-        <div className="hidden md:block">
+        {/* Desktop Auth & Cart Button */}
+        <div className="hidden md:flex items-center space-x-6">
+          <Link to="/cart" className="relative hover:text-[#C6A667] transition">
+            <ShoppingCart size={24} />
+            {cart.length > 0 && (
+              <span className="absolute -top-2 -right-2 bg-[#C6A667] text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full">
+                {cart.length}
+              </span>
+            )}
+          </Link>
+          
           {user ? (
             <div className="flex items-center space-x-4">
-              <span className="text-sm text-gray-600">{user.email}</span>
+              <Link to="/my-orders" className="text-sm font-medium hover:text-[#C6A667]">My Orders</Link>
+              <span className="text-sm text-gray-600 hidden lg:block">{user.email}</span>
               <button onClick={handleLogout} className="text-sm border border-black px-6 py-2 hover:bg-black hover:text-white transition">
                 Log Out
               </button>
@@ -57,9 +69,13 @@ export default function Home() {
             <Link to="/shop" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium">Shop</Link>
             <Link to="/sellers" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium">Sellers</Link>
             <Link to="/about" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium">About</Link>
+            <Link to="/cart" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium text-[#C6A667]">
+              My Cart ({cart.length})
+            </Link>
             <hr className="border-gray-200" />
             {user ? (
               <div className="flex flex-col space-y-3">
+                <Link to="/my-orders" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium">My Orders</Link>
                 <span className="text-sm text-gray-600">{user.email}</span>
                 <button onClick={handleLogout} className="text-left text-sm text-red-600 font-medium">Log Out</button>
               </div>

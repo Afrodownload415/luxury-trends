@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ShoppingCart } from 'lucide-react';
 import { supabase } from '../supabase';
 import { useAuth } from '../contexts/AuthContext';
+import { useCart } from '../contexts/CartContext';
 
 interface Product {
   id: string;
@@ -14,6 +15,7 @@ interface Product {
 
 export default function Shop() {
   const { user } = useAuth();
+  const { cart } = useCart();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -44,7 +46,16 @@ export default function Shop() {
           <Link to="/about" className="hover:text-[#C6A667]">About</Link>
         </nav>
 
-        <div className="hidden md:block">
+        <div className="hidden md:flex items-center space-x-6">
+          <Link to="/cart" className="relative hover:text-[#C6A667] transition">
+            <ShoppingCart size={24} />
+            {cart.length > 0 && (
+              <span className="absolute -top-2 -right-2 bg-[#C6A667] text-white text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full">
+                {cart.length}
+              </span>
+            )}
+          </Link>
+          
           {user ? (
             <Link to="/seller" className="text-sm border border-black px-6 py-2 hover:bg-black hover:text-white transition">Dashboard</Link>
           ) : (
@@ -61,6 +72,9 @@ export default function Shop() {
             <Link to="/shop" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium">Shop</Link>
             <Link to="/sellers" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium">Sellers</Link>
             <Link to="/about" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium">About</Link>
+            <Link to="/cart" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium text-[#C6A667]">
+              My Cart ({cart.length})
+            </Link>
             <hr className="border-gray-200" />
             {user ? (
               <Link to="/seller" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium text-[#C6A667]">
