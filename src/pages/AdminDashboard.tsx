@@ -56,10 +56,16 @@ export default function AdminDashboard() {
     fetchData(); 
   }
 
-  // NEW: Function to update order status
+  // Function to update order status with error checking
   async function handleUpdateOrderStatus(orderId: string, newStatus: string) {
-    await supabase.from('orders').update({ status: newStatus }).eq('id', orderId);
-    fetchData(); // Refresh the table
+    const { error } = await supabase.from('orders').update({ status: newStatus }).eq('id', orderId);
+    
+    if (error) {
+      alert("Database Error: " + error.message);
+      console.error(error);
+    } else {
+      fetchData(); // Refresh the table only if it succeeded
+    }
   }
 
   if (authLoading || loading) return <div className="p-20 text-center text-2xl font-serif">Loading Admin Data...</div>;
@@ -153,7 +159,6 @@ export default function AdminDashboard() {
                       GHS {Number(order.total_amount || 0).toFixed(2)}
                     </td>
                     <td className="p-4 text-center">
-                      {/* NEW: Status Dropdown */}
                       <select 
                         value={order.status || 'Pending'}
                         onChange={(e) => handleUpdateOrderStatus(order.id, e.target.value)}
