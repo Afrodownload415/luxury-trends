@@ -1,16 +1,32 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
+
+interface Category {
+  id: string;
+  name: string;
+}
 
 export default function UploadProduct() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
+  const [categoryId, setCategoryId] = useState(''); // NEW
   const [image, setImage] = useState<File | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]); // NEW
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
+
+  // Fetch categories when page loads
+  useEffect(() => {
+    async function fetchCategories() {
+      const { data } = await supabase.from('categories').select('*');
+      if (data) setCategories(data);
+    }
+    fetchCategories();
+  }, []);
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -28,20 +44,20 @@ export default function UploadProduct() {
         imageUrl = data.publicUrl;
       }
 
-      // THIS IS THE CRUCIAL PART: status must be 'pending'
       const { error: dbError } = await supabase.from('products').insert({
         title: title, 
         description: description, 
         price: parseFloat(price), 
         currency: 'GHS', 
         status: 'pending', 
-        image_url: imageUrl
+        image_url: imageUrl,
+        category_id: categoryId || null // Save the selected category
       });
 
       if (dbError) throw dbError;
 
       alert('Product uploaded successfully! It is now pending admin approval.');
-      navigate('/seller'); // Go back to dashboard instead of shop
+      navigate('/seller'); 
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -62,6 +78,23 @@ export default function UploadProduct() {
             <label className="block text-sm font-medium text-gray-700 mb-1">Product Title</label>
             <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-[#C6A667]" required />
           </div>
+          
+          {/* NEW: CATEGORY DROPDOWN */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
+            <select 
+              value={categoryId} 
+              onChange={(e) => setCategoryId(e.target.value)} 
+              className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-[#C6A667] bg-white"
+              required
+            >
+              <option value="">Select a category...</option>
+              {categories.map((cat) => (
+                <option key={cat.id} value={cat.id}>{cat.name}</option>
+              ))}
+            </select>
+          </div>
+
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
             <textarea value={description} onChange={(e) => setDescription(e.target.value)} className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-[#C6A667] h-32" required />

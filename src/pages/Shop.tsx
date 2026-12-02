@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X, ShoppingCart } from 'lucide-react';
+import { Menu, X, ShoppingCart, Search } from 'lucide-react';
 import { supabase } from '../supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
@@ -11,27 +11,52 @@ interface Product {
   price: number;
   currency: string;
   image_url: string;
+  category_id: string;
+}
+
+interface Category {
+  id: string;
+  name: string;
 }
 
 export default function Shop() {
   const { user } = useAuth();
   const { cart } = useCart();
   const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
+  // Search & Filter State
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+
   useEffect(() => {
-    async function fetchProducts() {
-      const { data, error } = await supabase
+    async function fetchData() {
+      // Fetch Products
+      const { data: productData } = await supabase
         .from('products')
         .select('*')
         .eq('status', 'approved'); 
+      if (productData) setProducts(productData);
 
-      if (!error) setProducts(data || []);
+      // Fetch Categories
+      const { data: catData } = await supabase
+        .from('categories')
+        .select('*');
+      if (catData) setCategories(catData);
+
       setLoading(false);
     }
-    fetchProducts();
+    fetchData();
   }, []);
+
+  // Logic to filter products based on search and category
+  const filteredProducts = products.filter((product) => {
+    const matchesSearch = product.title.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesCategory = selectedCategory === 'all' || product.category_id === selectedCategory;
+    return matchesSearch && matchesCategory;
+  });
 
   return (
     <div className="bg-[#FAF7F0] min-h-screen font-sans text-gray-900">
@@ -89,19 +114,47 @@ export default function Shop() {
         )}
       </header>
 
-      <main className="max-w-7xl mx-auto px-8 py-12">
+      <main className="max-w-7xl mx-auto px-4 md:px-8 py-12">
         <h1 className="text-4xl font-serif mb-4 text-center">The Shop</h1>
-        <p className="text-center text-gray-600 mb-12">Discover premium fashion, beauty and lifestyle products.</p>
+        <p className="text-center text-gray-600 mb-8">Discover premium fashion, beauty and lifestyle products.</p>
         
+        {/* SEARCH AND FILTER BAR */}
+        <div className="flex flex-col md:flex-row justify-between items-center bg-white p-4 border border-gray-200 shadow-sm mb-8 gap-4">
+          {/* Search Input */}
+          <div className="relative w-full md:w-1/2">
+            <Search className="absolute left-3 top-3 text-gray-400" size={20} />
+            <input 
+              type="text" 
+              placeholder="Search products..." 
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-10 pr-4 py-2 border border-gray-300 focus:outline-none focus:border-[#C6A667]"
+            />
+          </div>
+
+          {/* Category Dropdown */}
+          <select 
+            value={selectedCategory}
+            onChange={(e) => setSelectedCategory(e.target.value)}
+            className="w-full md:w-1/3 px-4 py-2 border border-gray-300 focus:outline-none focus:border-[#C6A667] bg-white"
+          >
+            <option value="all">All Categories</option>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>{cat.name}</option>
+            ))}
+          </select>
+        </div>
+
         {loading ? (
           <p className="text-center text-gray-500">Loading products...</p>
-        ) : products.length === 0 ? (
+        ) : filteredProducts.length === 0 ? (
           <div className="bg-white border border-gray-200 p-12 text-center shadow-sm">
-            <p className="text-gray-500 font-serif text-xl mb-2">Coming Soon</p>
+            <p className="text-gray-500 font-serif text-xl mb-2">No products found</p>
+            <p className="text-sm text-gray-400">Try adjusting your search or category filter.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
-            {products.map((product) => (
+            {filteredProducts.map((product) => (
               <Link to={`/product/${product.id}`} key={product.id} className="bg-white border border-gray-200 group cursor-pointer hover:shadow-md transition-shadow block">
                 <div className="aspect-square bg-gray-100 overflow-hidden">
                   {product.image_url ? (
