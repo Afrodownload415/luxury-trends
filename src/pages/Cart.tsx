@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -8,6 +9,9 @@ export default function Cart() {
   const { cart, removeFromCart, cartTotal, clearCart } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
+
+  const [address, setAddress] = useState('');
+  const [phone, setPhone] = useState('');
 
   const paystackConfig = {
     reference: (new Date()).getTime().toString(),
@@ -21,22 +25,31 @@ export default function Cart() {
 
   const onSuccess = async (reference: any) => {
     try {
-      // Save all items in cart to the orders table
       const orderItems = cart.map(item => ({
         customer_email: user?.email || 'guest@luxurytrends.com',
         product_name: item.title,
         total_amount: item.price * item.quantity,
+        shipping_address: address,
+        phone_number: phone,
       }));
 
       const { error } = await supabase.from('orders').insert(orderItems);
       if (error) throw error;
       
       alert(`Payment successful! Reference: ${reference.reference}`);
-      clearCart(); // Empty the cart
-      navigate('/my-orders'); // Send them to see their order
+      clearCart(); 
+      navigate('/my-orders'); 
     } catch (err: any) {
       alert(`Payment successful, but failed to save order: ${err.message}`);
     }
+  };
+
+  const handleCheckout = () => {
+    if (!address || !phone) {
+      alert("Please enter your delivery address and phone number before paying.");
+      return;
+    }
+    initializePayment({ onSuccess, onClose: () => {} });
   };
 
   if (cart.length === 0) {
@@ -57,37 +70,74 @@ export default function Cart() {
         <Link to="/shop" className="text-sm font-medium hover:text-[#C6A667]">Continue Shopping</Link>
       </header>
 
-      <main className="max-w-4xl mx-auto px-4 py-12">
-        <h1 className="text-4xl font-serif mb-8">Shopping Cart</h1>
+      <main className="max-w-4xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-2 gap-8">
         
-        <div className="bg-white border border-gray-200 shadow-sm p-6 mb-8 space-y-6">
-          {cart.map((item) => (
-            <div key={item.id} className="flex items-center gap-4 border-b border-gray-100 pb-6 last:border-0 last:pb-0">
-              <div className="w-20 h-20 bg-gray-100 flex-shrink-0">
-                <img src={item.image_url} alt={item.title} className="w-full h-full object-cover" />
+        {/* LEFT SIDE: CART ITEMS */}
+        <div>
+          <h1 className="text-3xl font-serif mb-6">Shopping Cart</h1>
+          <div className="bg-white border border-gray-200 shadow-sm p-6 space-y-6">
+            {cart.map((item) => (
+              <div key={item.id} className="flex items-center gap-4 border-b border-gray-100 pb-6 last:border-0 last:pb-0">
+                <div className="w-20 h-20 bg-gray-100 flex-shrink-0">
+                  <img src={item.image_url} alt={item.title} className="w-full h-full object-cover" />
+                </div>
+                <div className="flex-grow">
+                  <h3 className="font-serif text-lg">{item.title}</h3>
+                  <p className="text-[#C6A667]">{item.currency} {item.price.toFixed(2)} (x{item.quantity})</p>
+                </div>
+                <button onClick={() => removeFromCart(item.id)} className="text-red-500 hover:text-red-700 text-sm font-medium">
+                  Remove
+                </button>
               </div>
-              <div className="flex-grow">
-                <h3 className="font-serif text-xl">{item.title}</h3>
-                <p className="text-[#C6A667]">{item.currency} {item.price.toFixed(2)} (x{item.quantity})</p>
+            ))}
+          </div>
+        </div>
+
+        {/* RIGHT SIDE: SHIPPING & TOTAL */}
+        <div>
+          <h1 className="text-3xl font-serif mb-6">Checkout</h1>
+          <div className="bg-white border border-gray-200 shadow-sm p-6 space-y-4">
+            
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Delivery Address</label>
+              <textarea 
+                value={address} 
+                onChange={(e) => setAddress(e.target.value)} 
+                placeholder="Street name, City, Region"
+                className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-[#C6A667] h-24" 
+                required 
+              />
+            </div>
+            
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number (for delivery)</label>
+              <input 
+                type="tel" 
+                value={phone} 
+                onChange={(e) => setPhone(e.target.value)} 
+                placeholder="e.g. 0542702541"
+                className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-[#C6A667]" 
+                required 
+              />
+            </div>
+
+            <div className="border-t border-gray-200 pt-4 mt-6">
+              <div className="flex justify-between items-center mb-6">
+                <span className="text-lg font-medium text-gray-600">Total:</span>
+                <span className="text-2xl font-serif text-[#C6A667]">GHS {cartTotal.toFixed(2)}</span>
               </div>
-              <button onClick={() => removeFromCart(item.id)} className="text-red-500 hover:text-red-700 text-sm font-medium">
-                Remove
+
+              <button 
+                onClick={handleCheckout}
+                className="w-full bg-black text-white py-4 text-lg font-medium tracking-wide hover:bg-gray-800 transition"
+              >
+                Pay Now (GHS {cartTotal.toFixed(2)})
               </button>
             </div>
-          ))}
+            
+          </div>
         </div>
 
-        <div className="flex justify-between items-center mb-8">
-          <h2 className="text-2xl font-serif">Total:</h2>
-          <h2 className="text-3xl font-serif text-[#C6A667]">GHS {cartTotal.toFixed(2)}</h2>
-        </div>
-
-        <button 
-          onClick={() => initializePayment({ onSuccess, onClose: () => {} })}
-          className="w-full bg-black text-white py-4 text-lg font-medium tracking-wide hover:bg-gray-800 transition"
-        >
-          Checkout & Pay (GHS {cartTotal.toFixed(2)})
-        </button>
       </main>
     </div>
   );
