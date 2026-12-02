@@ -7,24 +7,24 @@ export default function Sellers() {
         <Link to="/" className="text-2xl font-serif tracking-widest font-bold">
           LUXURY <span className="text-[#C6A667]">TRENDS</span>
         </Link>
-        <nav className="hidden md:flex space-x-8 text-sm font-medium">
-          <Link to="/shop" className="hover:text-[#C6A667]">Shop</Link>
-          <Link to="/sellers" className="text-[#C6A667]">Sellers</Link>
-          <Link to="/about" className="hover:text-[#C6A667]">About</Link>
-        </nav>
+        <Link to="/shop" className="text-sm font-medium hover:text-[#C6A667]">Back to Shop</Link>
       </header>
 
-      <main className="max-w-7xl mx-auto px-8 py-12 text-center">
-        <h1 className="text-4xl font-serif mb-4">Featured Sellers</h1>
-        <p className="text-gray-600 mb-12">Discover the boutiques and brands that make Luxury Trends exclusive.</p>
-        
-        <div className="bg-white border border-gray-200 p-12 shadow-sm max-w-2xl mx-auto">
-          <p className="text-gray-500 font-serif text-xl mb-4">Become a Seller</p>
-          <p className="text-sm text-gray-500 mb-6">Join our curated list of vendors and sell to customers in Ghana and worldwide.</p>
-          <Link to="/register" className="bg-[#C6A667] text-white px-8 py-3 tracking-wide hover:bg-[#B5955A] transition inline-block">
-            Apply Now
-          </Link>
+      <main className="max-w-4xl mx-auto px-8 py-20 text-center">
+        <h1 className="text-5xl font-serif mb-6">Become a Seller</h1>
+        <p className="text-gray-600 max-w-2xl mx-auto mb-10 text-lg">
+          Join the Luxury Trends marketplace and reach thousands of customers in Ghana and worldwide. 
+          Manage your own storefront, upload products, and grow your brand.
+        </p>
+        <div className="bg-white border border-gray-200 p-10 shadow-sm max-w-2xl mx-auto text-left space-y-4 mb-10">
+          <h2 className="font-serif text-2xl mb-4 text-center">Why sell with us?</h2>
+          <p>✓ <strong>Premium Marketplace:</strong> Your products surrounded by luxury brands.</p>
+          <p>✓ <strong>WhatsApp Ordering:</strong> Customers can contact you instantly.</p>
+          <p>✓ <strong>Secure Payments:</strong> Accept Card and Mobile Money online.</p>
         </div>
+        <Link to="/login" className="bg-[#C6A667] text-white px-8 py-4 text-lg font-medium tracking-wide hover:bg-[#B5955A] transition inline-block">
+          Start Selling Today
+        </Link>
       </main>
     </div>
   );
