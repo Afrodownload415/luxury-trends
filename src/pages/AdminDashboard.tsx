@@ -14,7 +14,6 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // Security check
     if (!authLoading && (!user || user.email !== ADMIN_EMAIL)) {
       navigate('/');
       return;
@@ -24,14 +23,14 @@ export default function AdminDashboard() {
 
   async function fetchData() {
     try {
-      // 1. Fetch Pending Products safely
+      // 1. Fetch Pending Products
       const { data: prodData } = await supabase
         .from('products')
         .select('*')
         .eq('status', 'pending');
       if (prodData) setPendingProducts(prodData);
 
-      // 2. Fetch Orders safely (ignores error if table doesn't exist yet)
+      // 2. Fetch Orders safely
       const { data: orderData } = await supabase
         .from('orders')
         .select('*')
@@ -48,18 +47,23 @@ export default function AdminDashboard() {
 
   async function handleApprove(id: string) {
     await supabase.from('products').update({ status: 'approved' }).eq('id', id);
-    fetchData(); // Refresh list
+    fetchData(); 
   }
 
   async function handleReject(id: string) {
     if (!window.confirm("Delete this product forever?")) return;
     await supabase.from('products').delete().eq('id', id);
-    fetchData(); // Refresh list
+    fetchData(); 
+  }
+
+  // NEW: Function to update order status
+  async function handleUpdateOrderStatus(orderId: string, newStatus: string) {
+    await supabase.from('orders').update({ status: newStatus }).eq('id', orderId);
+    fetchData(); // Refresh the table
   }
 
   if (authLoading || loading) return <div className="p-20 text-center text-2xl font-serif">Loading Admin Data...</div>;
 
-  // Calculate revenue safely
   const totalRevenue = orders.reduce((sum, order) => sum + Number(order.total_amount || 0), 0);
 
   return (
@@ -76,7 +80,7 @@ export default function AdminDashboard() {
 
       <main className="max-w-5xl mx-auto px-4 md:px-8 py-12">
         
-        {/* SECTION 1: PENDING APPROVALS */}
+        {/* --- SECTION 1: PENDING APPROVALS --- */}
         <h2 className="text-3xl font-serif mb-6 border-b border-gray-300 pb-2">Pending Approvals</h2>
         
         {pendingProducts.length === 0 ? (
@@ -107,7 +111,7 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* SECTION 2: ORDERS & REVENUE */}
+        {/* --- SECTION 2: ORDERS & REVENUE --- */}
         <h2 className="text-3xl font-serif mb-6 border-b border-gray-300 pb-2">Orders & Revenue</h2>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
@@ -122,19 +126,20 @@ export default function AdminDashboard() {
         </div>
 
         <div className="bg-white border border-gray-200 shadow-sm overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full text-left border-collapse min-w-[600px]">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200 text-xs uppercase tracking-wider text-gray-500">
                 <th className="p-4 font-medium">Date</th>
                 <th className="p-4 font-medium">Customer</th>
                 <th className="p-4 font-medium">Product</th>
-                <th className="p-4 font-medium text-right">Amount</th>
+                <th className="p-4 font-medium">Amount</th>
+                <th className="p-4 font-medium text-center">Status</th>
               </tr>
             </thead>
             <tbody>
               {orders.length === 0 ? (
                 <tr>
-                  <td colSpan={4} className="p-8 text-center text-gray-500">No online orders yet.</td>
+                  <td colSpan={5} className="p-8 text-center text-gray-500">No online orders yet.</td>
                 </tr>
               ) : (
                 orders.map((order, index) => (
@@ -144,8 +149,25 @@ export default function AdminDashboard() {
                     </td>
                     <td className="p-4 text-sm">{order.customer_email || 'Guest'}</td>
                     <td className="p-4 text-sm font-medium">{order.product_name || 'Product'}</td>
-                    <td className="p-4 text-sm text-right font-medium text-[#C6A667]">
+                    <td className="p-4 text-sm font-medium text-[#C6A667]">
                       GHS {Number(order.total_amount || 0).toFixed(2)}
+                    </td>
+                    <td className="p-4 text-center">
+                      {/* NEW: Status Dropdown */}
+                      <select 
+                        value={order.status || 'Pending'}
+                        onChange={(e) => handleUpdateOrderStatus(order.id, e.target.value)}
+                        className={`px-2 py-1 rounded text-xs font-bold border ${
+                          order.status === 'Delivered' ? 'bg-green-100 text-green-800 border-green-300' : 
+                          order.status === 'Shipped' ? 'bg-blue-100 text-blue-800 border-blue-300' : 
+                          'bg-yellow-100 text-yellow-800 border-yellow-300'
+                        }`}
+                      >
+                        <option value="Pending">Pending</option>
+                        <option value="Processing">Processing</option>
+                        <option value="Shipped">Shipped</option>
+                        <option value="Delivered">Delivered</option>
+                      </select>
                     </td>
                   </tr>
                 ))
