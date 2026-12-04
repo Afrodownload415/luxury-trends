@@ -46,25 +46,33 @@ export default function AdminDashboard() {
   }
 
   async function handleApprove(id: string) {
-    await supabase.from('products').update({ status: 'approved' }).eq('id', id);
-    fetchData(); 
+    const { error } = await supabase.from('products').update({ status: 'approved' }).eq('id', id);
+    if (error) {
+      alert("Error approving: " + error.message);
+      console.error(error);
+    } else {
+      fetchData(); 
+    }
   }
 
   async function handleReject(id: string) {
     if (!window.confirm("Delete this product forever?")) return;
-    await supabase.from('products').delete().eq('id', id);
-    fetchData(); 
+    const { error } = await supabase.from('products').delete().eq('id', id);
+    if (error) {
+      alert("Error deleting: " + error.message);
+      console.error(error);
+    } else {
+      fetchData(); 
+    }
   }
 
-  // Function to update order status with error checking
   async function handleUpdateOrderStatus(orderId: string, newStatus: string) {
     const { error } = await supabase.from('orders').update({ status: newStatus }).eq('id', orderId);
-    
     if (error) {
       alert("Database Error: " + error.message);
       console.error(error);
     } else {
-      fetchData(); // Refresh the table only if it succeeded
+      fetchData(); 
     }
   }
 
@@ -132,12 +140,13 @@ export default function AdminDashboard() {
         </div>
 
         <div className="bg-white border border-gray-200 shadow-sm overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[600px]">
+          <table className="w-full text-left border-collapse min-w-[700px]">
             <thead>
               <tr className="bg-gray-50 border-b border-gray-200 text-xs uppercase tracking-wider text-gray-500">
                 <th className="p-4 font-medium">Date</th>
                 <th className="p-4 font-medium">Customer</th>
                 <th className="p-4 font-medium">Product</th>
+                <th className="p-4 font-medium">Ship To</th>
                 <th className="p-4 font-medium">Amount</th>
                 <th className="p-4 font-medium text-center">Status</th>
               </tr>
@@ -145,7 +154,7 @@ export default function AdminDashboard() {
             <tbody>
               {orders.length === 0 ? (
                 <tr>
-                  <td colSpan={5} className="p-8 text-center text-gray-500">No online orders yet.</td>
+                  <td colSpan={6} className="p-8 text-center text-gray-500">No online orders yet.</td>
                 </tr>
               ) : (
                 orders.map((order, index) => (
@@ -155,6 +164,13 @@ export default function AdminDashboard() {
                     </td>
                     <td className="p-4 text-sm">{order.customer_email || 'Guest'}</td>
                     <td className="p-4 text-sm font-medium">{order.product_name || 'Product'}</td>
+                    
+                    {/* NEW: Shipping Address Column */}
+                    <td className="p-4 text-sm">
+                      <p>{order.shipping_address || 'No address provided'}</p>
+                      <p className="text-gray-500 text-xs">{order.phone_number || ''}</p>
+                    </td>
+                    
                     <td className="p-4 text-sm font-medium text-[#C6A667]">
                       GHS {Number(order.total_amount || 0).toFixed(2)}
                     </td>
