@@ -4,6 +4,7 @@ import { useCart } from '../contexts/CartContext';
 import { useAuth } from '../contexts/AuthContext';
 import { usePaystackPayment } from 'react-paystack';
 import { supabase } from '../supabase';
+import toast from 'react-hot-toast';
 
 export default function Cart() {
   const { cart, removeFromCart, cartTotal, clearCart } = useCart();
@@ -36,17 +37,17 @@ export default function Cart() {
       const { error } = await supabase.from('orders').insert(orderItems);
       if (error) throw error;
       
-      alert(`Payment successful! Reference: ${reference.reference}`);
+      toast.success(`Payment successful! Ref: ${reference.reference}`);
       clearCart(); 
       navigate('/my-orders'); 
     } catch (err: any) {
-      alert(`Payment successful, but failed to save order: ${err.message}`);
+      toast.error(`Payment successful, but failed to save order: ${err.message}`);
     }
   };
 
   const handleCheckout = () => {
     if (!address || !phone) {
-      alert("Please enter your delivery address and phone number before paying.");
+      toast.error("Please enter your delivery address and phone number.");
       return;
     }
     initializePayment({ onSuccess, onClose: () => {} });
@@ -72,7 +73,6 @@ export default function Cart() {
 
       <main className="max-w-4xl mx-auto px-4 py-12 grid grid-cols-1 md:grid-cols-2 gap-8">
         
-        {/* LEFT SIDE: CART ITEMS */}
         <div>
           <h1 className="text-3xl font-serif mb-6">Shopping Cart</h1>
           <div className="bg-white border border-gray-200 shadow-sm p-6 space-y-6">
@@ -93,7 +93,6 @@ export default function Cart() {
           </div>
         </div>
 
-        {/* RIGHT SIDE: SHIPPING & TOTAL */}
         <div>
           <h1 className="text-3xl font-serif mb-6">Checkout</h1>
           <div className="bg-white border border-gray-200 shadow-sm p-6 space-y-4">

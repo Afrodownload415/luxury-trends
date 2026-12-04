@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { useAuth } from '../contexts/AuthContext';
+import toast from 'react-hot-toast';
 
 const ADMIN_EMAIL = "sackeye31@gmail.com"; 
 
@@ -23,14 +24,12 @@ export default function AdminDashboard() {
 
   async function fetchData() {
     try {
-      // 1. Fetch Pending Products
       const { data: prodData } = await supabase
         .from('products')
         .select('*')
         .eq('status', 'pending');
       if (prodData) setPendingProducts(prodData);
 
-      // 2. Fetch Orders safely
       const { data: orderData } = await supabase
         .from('orders')
         .select('*')
@@ -48,9 +47,9 @@ export default function AdminDashboard() {
   async function handleApprove(id: string) {
     const { error } = await supabase.from('products').update({ status: 'approved' }).eq('id', id);
     if (error) {
-      alert("Error approving: " + error.message);
-      console.error(error);
+      toast.error("Error approving: " + error.message);
     } else {
+      toast.success("Product Approved!");
       fetchData(); 
     }
   }
@@ -59,9 +58,9 @@ export default function AdminDashboard() {
     if (!window.confirm("Delete this product forever?")) return;
     const { error } = await supabase.from('products').delete().eq('id', id);
     if (error) {
-      alert("Error deleting: " + error.message);
-      console.error(error);
+      toast.error("Error deleting: " + error.message);
     } else {
+      toast.success("Product Rejected");
       fetchData(); 
     }
   }
@@ -69,9 +68,9 @@ export default function AdminDashboard() {
   async function handleUpdateOrderStatus(orderId: string, newStatus: string) {
     const { error } = await supabase.from('orders').update({ status: newStatus }).eq('id', orderId);
     if (error) {
-      alert("Database Error: " + error.message);
-      console.error(error);
+      toast.error("Database Error: " + error.message);
     } else {
+      toast.success("Order marked as " + newStatus);
       fetchData(); 
     }
   }
@@ -94,7 +93,6 @@ export default function AdminDashboard() {
 
       <main className="max-w-5xl mx-auto px-4 md:px-8 py-12">
         
-        {/* --- SECTION 1: PENDING APPROVALS --- */}
         <h2 className="text-3xl font-serif mb-6 border-b border-gray-300 pb-2">Pending Approvals</h2>
         
         {pendingProducts.length === 0 ? (
@@ -125,7 +123,6 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* --- SECTION 2: ORDERS & REVENUE --- */}
         <h2 className="text-3xl font-serif mb-6 border-b border-gray-300 pb-2">Orders & Revenue</h2>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
@@ -165,7 +162,6 @@ export default function AdminDashboard() {
                     <td className="p-4 text-sm">{order.customer_email || 'Guest'}</td>
                     <td className="p-4 text-sm font-medium">{order.product_name || 'Product'}</td>
                     
-                    {/* NEW: Shipping Address Column */}
                     <td className="p-4 text-sm">
                       <p>{order.shipping_address || 'No address provided'}</p>
                       <p className="text-gray-500 text-xs">{order.phone_number || ''}</p>

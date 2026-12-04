@@ -5,6 +5,7 @@ import { getWhatsAppLink } from '../utils/whatsapp';
 import { usePaystackPayment } from 'react-paystack';
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
+import toast from 'react-hot-toast';
 
 interface Product {
   id: string;
@@ -17,7 +18,7 @@ interface Product {
 
 export default function ProductDetail() {
   const { id } = useParams();
-  const { user } = useAuth(); // <--- This was causing the error because it wasn't used
+  const { user } = useAuth(); 
   const { addToCart } = useCart();
   const [product, setProduct] = useState<Product | null>(null);
   const [loading, setLoading] = useState(true);
@@ -40,7 +41,7 @@ export default function ProductDetail() {
 
   const paystackConfig = {
     reference: (new Date()).getTime().toString(),
-    email: user?.email || "guest@luxurytrends.com", // <--- THIS uses the 'user' variable so it's no longer an error
+    email: user?.email || "guest@luxurytrends.com",
     amount: product ? product.price * 100 : 0,
     publicKey: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || '',
     currency: 'GHS',
@@ -56,9 +57,9 @@ export default function ProductDetail() {
         total_amount: product?.price || 0,
       });
       if (error) throw error;
-      alert(`Payment successful! Reference: ${reference.reference}`);
+      toast.success(`Payment successful! Ref: ${reference.reference}`);
     } catch (err: any) {
-      alert(`Payment successful, but failed to save order: ${err.message}`);
+      toast.error(`Payment successful, but failed to save order: ${err.message}`);
     }
   };
 
@@ -104,7 +105,7 @@ export default function ProductDetail() {
                   currency: product.currency,
                   image_url: product.image_url
                 });
-                alert('Added to Cart!');
+                toast.success('Added to Cart!');
               }}
               className="block w-full text-center bg-[#C6A667] text-white px-8 py-4 text-lg font-medium tracking-wide hover:bg-[#B5955A] transition"
             >

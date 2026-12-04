@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
+import toast from 'react-hot-toast';
 
 interface Category {
   id: string;
@@ -12,14 +13,13 @@ export default function UploadProduct() {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
-  const [categoryId, setCategoryId] = useState(''); // NEW
+  const [categoryId, setCategoryId] = useState('');
   const [image, setImage] = useState<File | null>(null);
-  const [categories, setCategories] = useState<Category[]>([]); // NEW
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const navigate = useNavigate();
 
-  // Fetch categories when page loads
   useEffect(() => {
     async function fetchCategories() {
       const { data } = await supabase.from('categories').select('*');
@@ -51,15 +51,16 @@ export default function UploadProduct() {
         currency: 'GHS', 
         status: 'pending', 
         image_url: imageUrl,
-        category_id: categoryId || null // Save the selected category
+        category_id: categoryId || null
       });
 
       if (dbError) throw dbError;
 
-      alert('Product uploaded successfully! It is now pending admin approval.');
+      toast.success('Product uploaded! It is pending admin approval.');
       navigate('/seller'); 
     } catch (err: any) {
       setError(err.message);
+      toast.error(err.message);
     } finally {
       setLoading(false);
     }
@@ -79,7 +80,6 @@ export default function UploadProduct() {
             <input type="text" value={title} onChange={(e) => setTitle(e.target.value)} className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-[#C6A667]" required />
           </div>
           
-          {/* NEW: CATEGORY DROPDOWN */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
             <select 
@@ -99,18 +99,23 @@ export default function UploadProduct() {
             <label className="block text-sm font-medium text-gray-700 mb-1">Description</label>
             <textarea value={description} onChange={(e) => setDescription(e.target.value)} className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-[#C6A667] h-32" required />
           </div>
+          
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Price (GHS)</label>
             <input type="number" value={price} onChange={(e) => setPrice(e.target.value)} className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-[#C6A667]" required />
           </div>
+          
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Product Image</label>
             <input type="file" accept="image/*" onChange={(e) => setImage(e.target.files ? e.target.files[0] : null)} className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-[#C6A667] bg-white" />
           </div>
+          
           {error && <p className="text-red-500 text-sm">{error}</p>}
+          
           <button type="submit" disabled={loading} className="w-full bg-[#C6A667] text-white py-3 tracking-wide hover:bg-[#B5955A] transition disabled:opacity-50">
             {loading ? 'Uploading...' : 'Publish Product'}
           </button>
+          
         </form>
       </main>
     </div>
