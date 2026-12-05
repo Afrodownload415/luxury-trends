@@ -10,14 +10,14 @@ export default function MyOrders() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!authLoading && !user) {
+    if (authLoading) return; // Wait for auth to finish
+
+    if (!user) {
       navigate('/login');
       return;
     }
 
     async function fetchMyOrders() {
-      if (!user?.email) return;
-      
       const { data, error } = await supabase
         .from('orders')
         .select('*')
@@ -27,7 +27,7 @@ export default function MyOrders() {
       if (!error && data) {
         setOrders(data);
       }
-      setLoading(false);
+      setLoading(false); // ALWAYS turn off loading when done
     }
 
     fetchMyOrders();
