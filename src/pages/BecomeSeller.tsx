@@ -103,10 +103,6 @@ export default function BecomeSeller() {
             {loading ? 'Creating Profile...' : 'Continue to Subscription'}
           </button>
         </form>
-
-        <div className="mt-6 text-center text-sm text-gray-600">
-          <Link to="/" className="text-[#C6A667] hover:underline">Back to Home</Link>
-        </div>
       </div>
     </div>
   );

@@ -21,16 +21,16 @@ export default function SellerDashboard() {
       const { data: sellerData, error } = await supabase
         .from('sellers')
         .select('*')
-        .eq('profile_id', user?.id)
+        .eq('profile_id', user.id)
         .single();
 
-      // If they don't have a seller profile, send them to create one
+      // IF NO SELLER PROFILE EXISTS, SEND TO THE FORM
       if (error || !sellerData) {
         navigate('/become-a-seller');
         return;
       }
 
-      // --- SUBSCRIPTION CHECK ---
+      // CHECK SUBSCRIPTION
       const isActive = sellerData.subscription_status === 'active';
       const notExpired = sellerData.subscription_expires_at 
         ? new Date(sellerData.subscription_expires_at) > new Date() 
@@ -43,7 +43,6 @@ export default function SellerDashboard() {
 
       setSeller(sellerData);
 
-      // Fetch their products
       const { data: productsData } = await supabase
         .from('products')
         .select('*')
@@ -87,7 +86,7 @@ export default function SellerDashboard() {
           </div>
         ) : (
           <div className="bg-white border border-gray-200 shadow-sm divide-y divide-gray-100">
-            {products.map((product: any) => (
+            {products.map((product) => (
               <div key={product.id} className="p-4 flex items-center gap-4">
                 <div className="w-16 h-16 bg-gray-100 flex-shrink-0">
                   {product.image_url && (
