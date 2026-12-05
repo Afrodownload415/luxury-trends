@@ -22,10 +22,10 @@ export default function Subscribe() {
   const config = {
     reference: (new Date()).getTime().toString(),
     email: user?.email || '',
-    amount: 1000, // GHS 10
+    amount: 1000, // GHS 10.00 (Paystack uses pesewas)
     publicKey: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || '',
     currency: 'GHS',
-    plan: 'PLN_xxxxxxxxx', // <-- PASTE YOUR PLAN CODE HERE
+    plan: 'PLN_zyxh1nqbovhpo3t', // <-- YOUR ACTUAL PLAN CODE
   };
 
   const initializePayment = usePaystackPayment(config);
