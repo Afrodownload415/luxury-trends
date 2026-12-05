@@ -26,6 +26,7 @@ export default function Cart() {
 
   const onSuccess = async (reference: any) => {
     try {
+      // 1. Save to database
       const orderItems = cart.map(item => ({
         customer_email: user?.email || 'guest@luxurytrends.com',
         product_name: item.title,
@@ -36,6 +37,22 @@ export default function Cart() {
 
       const { error } = await supabase.from('orders').insert(orderItems);
       if (error) throw error;
+
+      // 2. Trigger the email notification using Vercel API
+      const emailResponse = await fetch('/api/send-email', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          customerEmail: user?.email || 'guest@luxurytrends.com',
+          productName: cart.map(item => `${item.title} (x${item.quantity})`).join(', '),
+          amount: cartTotal,
+          address: address,
+        }),
+      });
+
+      if (!emailResponse.ok) {
+        console.error("Email API failed:", await emailResponse.text());
+      }
       
       toast.success(`Payment successful! Ref: ${reference.reference}`);
       clearCart(); 
