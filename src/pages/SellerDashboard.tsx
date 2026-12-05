@@ -24,11 +24,13 @@ export default function SellerDashboard() {
         .eq('profile_id', user?.id)
         .single();
 
+      // If they don't have a seller profile, send them to create one
       if (error || !sellerData) {
-        navigate('/register');
+        navigate('/become-a-seller');
         return;
       }
 
+      // --- SUBSCRIPTION CHECK ---
       const isActive = sellerData.subscription_status === 'active';
       const notExpired = sellerData.subscription_expires_at 
         ? new Date(sellerData.subscription_expires_at) > new Date() 
@@ -41,6 +43,7 @@ export default function SellerDashboard() {
 
       setSeller(sellerData);
 
+      // Fetch their products
       const { data: productsData } = await supabase
         .from('products')
         .select('*')
