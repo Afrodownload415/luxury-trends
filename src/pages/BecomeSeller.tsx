@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../supabase';
 import toast from 'react-hot-toast';
@@ -33,7 +33,7 @@ export default function BecomeSeller() {
       toast.error(error.message);
     } else {
       toast.success('Seller profile created!');
-      navigate('/seller'); // This will now trigger the subscription check!
+      navigate('/seller'); 
     }
   }
 

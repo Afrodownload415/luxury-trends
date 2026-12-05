@@ -13,7 +13,7 @@ import About from './pages/About';
 import SellerDashboard from './pages/SellerDashboard';
 import UploadProduct from './pages/UploadProduct';
 import Subscribe from './pages/Subscribe';
-import BecomeSeller from './pages/BecomeSeller'; // <-- NEW IMPORT
+import BecomeSeller from './pages/BecomeSeller';
 import AdminDashboard from './pages/AdminDashboard';
 import MyOrders from './pages/MyOrders';
 import Cart from './pages/Cart';
@@ -37,7 +37,7 @@ function App() {
         <Route path="/cart" element={<Cart />} />
         <Route path="/my-orders" element={<MyOrders />} />
 
-        <Route path="/become-a-seller" element={<BecomeSeller />} /> {/* <-- NEW ROUTE */}
+        <Route path="/become-a-seller" element={<BecomeSeller />} />
         <Route path="/seller" element={<SellerDashboard />} />
         <Route path="/seller/upload" element={<UploadProduct />} />
         <Route path="/subscribe" element={<Subscribe />} />
