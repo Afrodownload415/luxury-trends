@@ -10,24 +10,28 @@ export default function MyOrders() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (authLoading) return; // Wait for auth to finish
+    if (authLoading) return; 
 
     if (!user) {
       navigate('/login');
       return;
     }
 
+    // Safely capture the email so TypeScript stops complaining
+    const userEmail = user.email;
+    if (!userEmail) return;
+
     async function fetchMyOrders() {
       const { data, error } = await supabase
         .from('orders')
         .select('*')
-        .eq('customer_email', user.email)
+        .eq('customer_email', userEmail) // Use the safe variable here
         .order('created_at', { ascending: false });
 
       if (!error && data) {
         setOrders(data);
       }
-      setLoading(false); // ALWAYS turn off loading when done
+      setLoading(false); 
     }
 
     fetchMyOrders();
