@@ -42,6 +42,7 @@ export default function Home() {
           
           {user ? (
             <div className="flex items-center space-x-4">
+              <Link to="/seller" className="text-sm font-medium hover:text-[#C6A667]">Dashboard</Link>
               <Link to="/my-orders" className="text-sm font-medium hover:text-[#C6A667]">My Orders</Link>
               <span className="text-sm text-gray-600 hidden lg:block">{user.email}</span>
               <button onClick={handleLogout} className="text-sm border border-black px-6 py-2 hover:bg-black hover:text-white transition">
@@ -75,6 +76,9 @@ export default function Home() {
             <hr className="border-gray-200" />
             {user ? (
               <div className="flex flex-col space-y-3">
+                <Link to="/seller" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium text-[#C6A667]">
+                  Seller Dashboard
+                </Link>
                 <Link to="/my-orders" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium">My Orders</Link>
                 <span className="text-sm text-gray-600">{user.email}</span>
                 <button onClick={handleLogout} className="text-left text-sm text-red-600 font-medium">Log Out</button>
