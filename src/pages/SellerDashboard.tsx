@@ -25,7 +25,6 @@ export default function SellerDashboard() {
         .single();
 
       if (error || !sellerData) {
-        // If they aren't a seller yet, send them to register
         navigate('/register');
         return;
       }
@@ -36,7 +35,6 @@ export default function SellerDashboard() {
         ? new Date(sellerData.subscription_expires_at) > new Date() 
         : false;
 
-      // If they haven't paid or it expired, send them to the subscribe page
       if (!isActive || !notExpired) {
         navigate('/subscribe');
         return;
@@ -59,7 +57,7 @@ export default function SellerDashboard() {
   }, [user, authLoading, navigate]);
 
   if (authLoading || loading) return <div className="text-center py-20 font-serif text-2xl">Loading dashboard...</div>;
-  if (!seller) return null; // Will redirect
+  if (!seller) return null; 
 
   return (
     <div className="bg-[#FAF7F0] min-h-screen font-sans text-gray-900">
@@ -81,10 +79,38 @@ export default function SellerDashboard() {
           </Link>
         </div>
 
-        <div className="bg-white border border-gray-200 shadow-sm p-12 text-center">
-          <p className="text-gray-500 font-serif text-xl mb-2">No products yet</p>
-          <p className="text-sm text-gray-400">Click "Upload New Product" to add your first item.</p>
-        </div>
+        {/* PRODUCTS LIST */}
+        {products.length === 0 ? (
+          <div className="bg-white border border-gray-200 shadow-sm p-12 text-center">
+            <p className="text-gray-500 font-serif text-xl mb-2">No products yet</p>
+            <p className="text-sm text-gray-400">Click "Upload New Product" to add your first item.</p>
+          </div>
+        ) : (
+          <div className="bg-white border border-gray-200 shadow-sm divide-y divide-gray-100">
+            {products.map((product) => (
+              <div key={product.id} className="p-4 flex items-center gap-4">
+                <div className="w-16 h-16 bg-gray-100 flex-shrink-0">
+                  {product.image_url && (
+                    <img src={product.image_url} alt={product.title} className="w-full h-full object-cover" />
+                  )}
+                </div>
+                <div className="flex-grow">
+                  <h3 className="font-serif text-lg">{product.title}</h3>
+                  <p className="text-[#C6A667] text-sm">{product.currency} {Number(product.price).toFixed(2)}</p>
+                </div>
+                <div>
+                  <span className={`px-2 py-1 text-xs font-bold rounded ${
+                    product.status === 'approved' ? 'bg-green-100 text-green-800' : 
+                    product.status === 'rejected' ? 'bg-red-100 text-red-800' : 
+                    'bg-yellow-100 text-yellow-800'
+                  }`}>
+                    {product.status.toUpperCase()}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </main>
     </div>
   );
