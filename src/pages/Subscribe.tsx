@@ -25,8 +25,8 @@ export default function Subscribe() {
     amount: 1000, // GHS 10.00 (Paystack uses pesewas)
     publicKey: import.meta.env.VITE_PAYSTACK_PUBLIC_KEY || '',
     currency: 'GHS',
-    // ⚠️ PASTE YOUR ACTUAL PLAN CODE HERE (e.g., 'PLN_abc123xyz')
-    plan: 'PLN_xxxxxxxxx', 
+    // YOUR ACTUAL PLAN CODE IS INSERTED BELOW
+    plan: 'PLN_zyxh1nqbovhpo3t', 
   };
 
   const initializePayment = usePaystackPayment(config);
