@@ -27,42 +27,38 @@ export default function Shop() {
   const [loading, setLoading] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState('');
 
   useEffect(() => {
-    async function fetchData() {
-      // Fetch Products
-      const { data: productData } = await supabase
-        .from('products')
-        .select('*')
-        .eq('status', 'approved'); 
-      if (productData) setProducts(productData);
-
-      // Fetch Categories
-      const { data: catData } = await supabase
-        .from('categories')
-        .select('*');
-      if (catData) setCategories(catData);
-
-      setLoading(false);
+    async function fetchCategories() {
+      const { data } = await supabase.from('categories').select('*');
+      if (data) setCategories(data);
     }
-    fetchData();
+    fetchCategories();
   }, []);
 
-  // Logic to filter products based on search and category
-  const filteredProducts = products.filter((product) => {
-    const matchesSearch = product.title.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory = selectedCategory === 'all' || product.category_id === selectedCategory;
-    return matchesSearch && matchesCategory;
-  });
+  useEffect(() => {
+    async function fetchProducts() {
+      setLoading(true);
+      let query = supabase.from('products').select('*').eq('status', 'approved');
+      if (selectedCategory) query = query.eq('category_id', selectedCategory);
+      if (searchQuery) query = query.ilike('title', `%${searchQuery}%`);
+
+      const { data, error } = await query;
+      if (!error && data) setProducts(data);
+      setLoading(false);
+    }
+    
+    const timer = setTimeout(() => { fetchProducts(); }, 300);
+    return () => clearTimeout(timer);
+  }, [selectedCategory, searchQuery]);
 
   return (
     <div className="bg-[#FAF7F0] min-h-screen font-sans text-gray-900">
       <header className="flex justify-between items-center px-8 py-6 border-b border-gray-200 relative">
-        <Link to="/" className="text-2xl font-serif tracking-widest font-bold">
-          LUXURY <span className="text-[#C6A667]">TRENDS</span>
+        <Link to="/" className="flex items-center">
+          <img src="/logo.png" alt="Luxury Trends" className="h-10 md:h-14 w-auto object-contain" />
         </Link>
         
         <nav className="hidden md:flex space-x-8 text-sm font-medium">
@@ -116,29 +112,28 @@ export default function Shop() {
 
       <main className="max-w-7xl mx-auto px-4 md:px-8 py-12">
         <h1 className="text-4xl font-serif mb-4 text-center">The Shop</h1>
-        <p className="text-center text-gray-600 mb-8">Discover premium fashion, beauty and lifestyle products.</p>
+        <p className="text-center text-gray-600 mb-10">Discover premium fashion, beauty and lifestyle products.</p>
         
-        {/* SEARCH AND FILTER BAR */}
-        <div className="flex flex-col md:flex-row justify-between items-center bg-white p-4 border border-gray-200 shadow-sm mb-8 gap-4">
-          {/* Search Input */}
-          <div className="relative w-full md:w-1/2">
-            <Search className="absolute left-3 top-3 text-gray-400" size={20} />
+        <div className="max-w-4xl mx-auto mb-12 flex flex-col md:flex-row gap-4">
+          <div className="relative flex-grow">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+              <Search size={20} className="text-gray-400" />
+            </div>
             <input 
               type="text" 
               placeholder="Search products..." 
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 border border-gray-300 focus:outline-none focus:border-[#C6A667]"
+              className="w-full pl-10 pr-4 py-3 border border-gray-300 focus:outline-none focus:border-[#C6A667] bg-white"
             />
           </div>
-
-          {/* Category Dropdown */}
+          
           <select 
             value={selectedCategory}
             onChange={(e) => setSelectedCategory(e.target.value)}
-            className="w-full md:w-1/3 px-4 py-2 border border-gray-300 focus:outline-none focus:border-[#C6A667] bg-white"
+            className="w-full md:w-64 px-4 py-3 border border-gray-300 focus:outline-none focus:border-[#C6A667] bg-white text-gray-700"
           >
-            <option value="all">All Categories</option>
+            <option value="">All Categories</option>
             {categories.map((cat) => (
               <option key={cat.id} value={cat.id}>{cat.name}</option>
             ))}
@@ -146,15 +141,15 @@ export default function Shop() {
         </div>
 
         {loading ? (
-          <p className="text-center text-gray-500">Loading products...</p>
-        ) : filteredProducts.length === 0 ? (
+          <p className="text-center text-gray-500 py-12">Searching...</p>
+        ) : products.length === 0 ? (
           <div className="bg-white border border-gray-200 p-12 text-center shadow-sm">
             <p className="text-gray-500 font-serif text-xl mb-2">No products found</p>
             <p className="text-sm text-gray-400">Try adjusting your search or category filter.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
-            {filteredProducts.map((product) => (
+            {products.map((product) => (
               <Link to={`/product/${product.id}`} key={product.id} className="bg-white border border-gray-200 group cursor-pointer hover:shadow-md transition-shadow block">
                 <div className="aspect-square bg-gray-100 overflow-hidden">
                   {product.image_url ? (

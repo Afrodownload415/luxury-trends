@@ -25,15 +25,8 @@ export default function ProductDetail() {
 
   useEffect(() => {
     async function fetchProduct() {
-      const { data, error } = await supabase
-        .from('products')
-        .select('*')
-        .eq('id', id)
-        .single();
-
-      if (!error && data) {
-        setProduct(data);
-      }
+      const { data, error } = await supabase.from('products').select('*').eq('id', id).single();
+      if (!error && data) setProduct(data);
       setLoading(false);
     }
     fetchProduct();
@@ -63,8 +56,6 @@ export default function ProductDetail() {
     }
   };
 
-  const onClose = () => console.log('Payment closed');
-
   if (loading) return <div className="text-center py-20 font-serif text-2xl">Loading...</div>;
   if (!product) return <div className="text-center py-20 font-serif text-2xl">Product not found.</div>;
 
@@ -73,8 +64,8 @@ export default function ProductDetail() {
   return (
     <div className="bg-[#FAF7F0] min-h-screen font-sans text-gray-900">
       <header className="flex justify-between items-center px-8 py-6 border-b border-gray-200">
-        <Link to="/" className="text-2xl font-serif tracking-widest font-bold">
-          LUXURY <span className="text-[#C6A667]">TRENDS</span>
+        <Link to="/" className="flex items-center">
+          <img src="/logo.png" alt="Luxury Trends" className="h-10 md:h-14 w-auto object-contain" />
         </Link>
         <Link to="/shop" className="text-sm font-medium hover:text-[#C6A667]">Back to Shop</Link>
       </header>
@@ -113,7 +104,7 @@ export default function ProductDetail() {
             </button>
 
             <button 
-              onClick={() => initializePayment({ onSuccess, onClose })}
+              onClick={() => initializePayment({ onSuccess, onClose: () => {} })}
               className="block w-full text-center bg-black text-white px-8 py-4 text-lg font-medium tracking-wide hover:bg-gray-800 transition"
             >
               Pay Now (Card / MoMo)

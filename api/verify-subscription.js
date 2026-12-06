@@ -9,32 +9,31 @@ export default async function handler(req, res) {
   console.log("Received request to verify:", { reference, sellerId });
 
   try {
-    // 1. Verify with Paystack
+    // 1. Clean the keys to remove any hidden spaces or characters
+    const paystackKey = (process.env.PAYSTACK_SECRET_KEY || '').trim();
+    const supabaseUrl = (process.env.VITE_SUPABASE_URL || '').trim();
+    const supabaseServiceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+
+    if (!paystackKey || !supabaseUrl || !supabaseServiceKey) {
+      return res.status(500).json({ error: "Missing environment variables in Vercel" });
+    }
+
+    // 2. Verify with Paystack
     const paystackRes = await fetch(`https://api.paystack.co/transaction/verify/${reference}`, {
-      headers: { Authorization: `Bearer ${process.env.PAYSTACK_SECRET_KEY}` },
+      headers: { Authorization: `Bearer ${paystackKey}` },
     });
     const paystackData = await paystackRes.json();
     
     if (paystackData.status !== true || paystackData.data.status !== 'success') {
-      console.log("Paystack Error:", paystackData.message);
       return res.status(400).json({ error: `Paystack: ${paystackData.message}` });
     }
 
-    // 2. Calculate expiry date (1 month from now)
+    // 3. Calculate expiry date
     const expiryDate = new Date();
     expiryDate.setMonth(expiryDate.getMonth() + 1);
 
-    // 3. Update Supabase
-    const supabaseUrl = process.env.VITE_SUPABASE_URL;
-    const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
-
-    if (!supabaseUrl || !supabaseServiceKey) {
-      return res.status(500).json({ error: "Missing Supabase environment variables in Vercel" });
-    }
-
-    // Clean the URL to prevent double slashes
+    // 4. Update Supabase
     const cleanUrl = supabaseUrl.endsWith('/') ? supabaseUrl.slice(0, -1) : supabaseUrl;
-
     const updateRes = await fetch(`${cleanUrl}/rest/v1/sellers?id=eq.${sellerId}`, {
       method: 'PATCH',
       headers: {
@@ -50,14 +49,12 @@ export default async function handler(req, res) {
 
     if (!updateRes.ok) {
       const errorText = await updateRes.text();
-      console.log("Supabase Error:", errorText);
       return res.status(500).json({ error: `Database error: ${errorText}` });
     }
 
     return res.status(200).json({ status: 'success' });
 
   } catch (error) {
-    console.log("Critical Error:", error.message);
     return res.status(500).json({ error: error.message });
   }
 }
