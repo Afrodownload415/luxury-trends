@@ -29,7 +29,6 @@ export default function SellerDashboard() {
         return;
       }
 
-      // --- SUBSCRIPTION CHECK ---
       const isActive = sellerData.subscription_status === 'active';
       const notExpired = sellerData.subscription_expires_at 
         ? new Date(sellerData.subscription_expires_at) > new Date() 
@@ -42,7 +41,6 @@ export default function SellerDashboard() {
 
       setSeller(sellerData);
 
-      // Fetch their products
       const { data: productsData } = await supabase
         .from('products')
         .select('*')
@@ -79,7 +77,6 @@ export default function SellerDashboard() {
           </Link>
         </div>
 
-        {/* PRODUCTS LIST */}
         {products.length === 0 ? (
           <div className="bg-white border border-gray-200 shadow-sm p-12 text-center">
             <p className="text-gray-500 font-serif text-xl mb-2">No products yet</p>
