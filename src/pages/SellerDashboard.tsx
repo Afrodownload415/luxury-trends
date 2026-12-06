@@ -21,7 +21,7 @@ export default function SellerDashboard() {
       const { data: sellerData, error } = await supabase
         .from('sellers')
         .select('*')
-        .eq('profile_id', user.id)
+        .eq('profile_id', user?.id)
         .single();
 
       if (error || !sellerData) {
@@ -84,7 +84,7 @@ export default function SellerDashboard() {
           </div>
         ) : (
           <div className="bg-white border border-gray-200 shadow-sm divide-y divide-gray-100">
-            {products.map((product) => (
+            {products.map((product: any) => (
               <div key={product.id} className="p-4 flex items-center gap-4">
                 <div className="w-16 h-16 bg-gray-100 flex-shrink-0">
                   {product.image_url && (
