@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { supabase } from '../supabase';
-import { ShoppingCart } from 'lucide-react';
 
 interface Seller {
   id: string;
