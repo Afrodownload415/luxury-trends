@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
+import { useAuth } from '../contexts/AuthContext';
 import toast from 'react-hot-toast';
 
 interface Category {
@@ -10,6 +11,8 @@ interface Category {
 }
 
 export default function UploadProduct() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [price, setPrice] = useState('');
@@ -18,7 +21,6 @@ export default function UploadProduct() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const navigate = useNavigate();
 
   useEffect(() => {
     async function fetchCategories() {
@@ -30,10 +32,22 @@ export default function UploadProduct() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    if (!user) return;
     setError('');
     setLoading(true);
 
     try {
+      // 1. Fetch the seller profile ID for the logged-in user
+      const { data: sellerData, error: sellerError } = await supabase
+        .from('sellers')
+        .select('id')
+        .eq('profile_id', user.id)
+        .single();
+
+      if (sellerError || !sellerData) {
+        throw new Error("Could not find your seller profile.");
+      }
+
       let imageUrl = null;
       if (image) {
         const fileExt = image.name.split('.').pop();
@@ -44,6 +58,7 @@ export default function UploadProduct() {
         imageUrl = data.publicUrl;
       }
 
+      // 2. Insert product WITH the seller_id
       const { error: dbError } = await supabase.from('products').insert({
         title: title, 
         description: description, 
@@ -51,12 +66,13 @@ export default function UploadProduct() {
         currency: 'GHS', 
         status: 'pending', 
         image_url: imageUrl,
-        category_id: categoryId || null
+        category_id: categoryId || null,
+        seller_id: sellerData.id // <-- THIS IS THE CRITICAL FIX
       });
 
       if (dbError) throw dbError;
 
-      toast.success('Product uploaded! It is pending admin approval.');
+      toast.success('Product uploaded! Pending admin approval.');
       navigate('/seller'); 
     } catch (err: any) {
       setError(err.message);
@@ -69,7 +85,9 @@ export default function UploadProduct() {
   return (
     <div className="bg-[#FAF7F0] min-h-screen font-sans text-gray-900">
       <header className="flex justify-between items-center px-8 py-6 border-b border-gray-200">
-        <Link to="/" className="text-2xl font-serif tracking-widest font-bold">LUXURY <span className="text-[#C6A667]">TRENDS</span></Link>
+        <Link to="/" className="flex items-center">
+          <img src="/logo.png" alt="Luxury Trends" className="h-10 w-auto object-contain" />
+        </Link>
       </header>
       <main className="max-w-2xl mx-auto px-8 py-12">
         <Link to="/seller" className="text-sm text-gray-500 hover:text-[#C6A667] mb-6 inline-block">&larr; Back to Dashboard</Link>
@@ -82,12 +100,7 @@ export default function UploadProduct() {
           
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Category</label>
-            <select 
-              value={categoryId} 
-              onChange={(e) => setCategoryId(e.target.value)} 
-              className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-[#C6A667] bg-white"
-              required
-            >
+            <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)} className="w-full px-4 py-3 border border-gray-300 focus:outline-none focus:border-[#C6A667] bg-white" required>
               <option value="">Select a category...</option>
               {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>{cat.name}</option>
@@ -115,7 +128,6 @@ export default function UploadProduct() {
           <button type="submit" disabled={loading} className="w-full bg-[#C6A667] text-white py-3 tracking-wide hover:bg-[#B5955A] transition disabled:opacity-50">
             {loading ? 'Uploading...' : 'Publish Product'}
           </button>
-          
         </form>
       </main>
     </div>
