@@ -4,6 +4,7 @@ import { Menu, X, ShoppingCart } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
 import { supabase } from '../supabase';
+import Footer from '../components/Footer'; // <-- IMPORT FOOTER
 
 export default function Home() {
   const { user } = useAuth();
@@ -15,11 +16,10 @@ export default function Home() {
   };
 
   return (
-    <div className="bg-[#FAF7F0] min-h-screen font-sans text-gray-900">
+    <div className="bg-[#FAF7F0] min-h-screen font-sans text-gray-900 flex flex-col">
       {/* Navigation */}
       <header className="flex justify-between items-center px-8 py-6 border-b border-gray-200 relative">
         <Link to="/" className="flex items-center">
-          {/* LOGO IMAGE */}
           <img src="/logo.png" alt="Luxury Trends" className="h-10 md:h-14 w-auto object-contain" />
         </Link>
         
@@ -94,7 +94,7 @@ export default function Home() {
       </header>
 
       {/* Hero Section */}
-      <section className="flex flex-col items-center justify-center text-center px-4 py-32 bg-[#F5EFE6]">
+      <section className="flex-grow flex flex-col items-center justify-center text-center px-4 py-32 bg-[#F5EFE6]">
         <p className="text-[#C6A667] tracking-[0.3em] uppercase text-sm mb-4">
           Ghana & Worldwide
         </p>
@@ -114,6 +114,9 @@ export default function Home() {
           </Link>
         </div>
       </section>
+
+      {/* Footer Component */}
+      <Footer />
     </div>
   );
 }
