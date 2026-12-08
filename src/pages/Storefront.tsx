@@ -39,7 +39,7 @@ export default function Storefront() {
         .from('products')
         .select('*')
         .eq('seller_id', id)
-        .eq('status', 'approved');
+        .eq('status', 'approved'); // <-- This ensures pending items stay hidden
       
       if (productsData) setProducts(productsData);
       
@@ -75,7 +75,7 @@ export default function Storefront() {
         <h2 className="text-2xl font-serif mb-8 border-b border-gray-200 pb-4">Products from {seller.business_name}</h2>
         
         {products.length === 0 ? (
-          <p className="text-gray-500 text-center py-12">This seller hasn't added any products yet.</p>
+          <p className="text-gray-500 text-center py-12">This seller hasn't added any approved products yet.</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-8">
             {products.map((product) => (

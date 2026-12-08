@@ -60,8 +60,8 @@ export default function SellerDashboard() {
   return (
     <div className="bg-[#FAF7F0] min-h-screen font-sans text-gray-900">
       <header className="flex justify-between items-center px-8 py-6 border-b border-gray-200">
-        <Link to="/" className="text-2xl font-serif tracking-widest font-bold">
-          LUXURY <span className="text-[#C6A667]">TRENDS</span>
+        <Link to="/" className="flex items-center">
+          <img src="/logo.png" alt="Luxury Trends" className="h-10 md:h-14 w-auto object-contain" />
         </Link>
         <div className="text-sm text-gray-600">{user?.email}</div>
       </header>
