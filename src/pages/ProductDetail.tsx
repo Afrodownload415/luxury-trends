@@ -14,6 +14,10 @@ interface Product {
   price: number;
   currency: string;
   image_url: string;
+  sellers?: {
+    id: string;
+    business_name: string;
+  } | null;
 }
 
 export default function ProductDetail() {
@@ -25,8 +29,22 @@ export default function ProductDetail() {
 
   useEffect(() => {
     async function fetchProduct() {
-      const { data, error } = await supabase.from('products').select('*').eq('id', id).single();
-      if (!error && data) setProduct(data);
+      // Fetch product AND the associated seller's business name
+      const { data, error } = await supabase
+        .from('products')
+        .select(`
+          *,
+          sellers (
+            id,
+            business_name
+          )
+        `)
+        .eq('id', id)
+        .single();
+
+      if (!error && data) {
+        setProduct(data as Product);
+      }
       setLoading(false);
     }
     fetchProduct();
@@ -56,6 +74,8 @@ export default function ProductDetail() {
     }
   };
 
+  const onClose = () => console.log('Payment closed');
+
   if (loading) return <div className="text-center py-20 font-serif text-2xl">Loading...</div>;
   if (!product) return <div className="text-center py-20 font-serif text-2xl">Product not found.</div>;
 
@@ -80,6 +100,19 @@ export default function ProductDetail() {
         </div>
 
         <div className="flex flex-col justify-center">
+          {/* SELLER DETAILS */}
+          {product.sellers && (
+            <div className="mb-4">
+              <span className="text-gray-500 text-sm">Sold by </span>
+              <Link 
+                to={`/store/${product.sellers.id}`} 
+                className="text-[#C6A667] font-medium hover:underline text-sm tracking-wide uppercase"
+              >
+                {product.sellers.business_name}
+              </Link>
+            </div>
+          )}
+
           <h1 className="text-4xl font-serif mb-4">{product.title}</h1>
           <p className="text-2xl text-[#C6A667] font-medium mb-6">
             {product.currency} {product.price.toFixed(2)}
@@ -104,7 +137,7 @@ export default function ProductDetail() {
             </button>
 
             <button 
-              onClick={() => initializePayment({ onSuccess, onClose: () => {} })}
+              onClick={() => initializePayment({ onSuccess, onClose })}
               className="block w-full text-center bg-black text-white px-8 py-4 text-lg font-medium tracking-wide hover:bg-gray-800 transition"
             >
               Pay Now (Card / MoMo)
