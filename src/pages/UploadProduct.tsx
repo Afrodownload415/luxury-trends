@@ -44,8 +44,9 @@ export default function UploadProduct() {
         .eq('profile_id', user.id)
         .single();
 
+      // If no seller profile exists, stop the upload and tell the user.
       if (sellerError || !sellerData) {
-        throw new Error("Could not find your seller profile.");
+        throw new Error("Seller profile not found. Please register as a seller first.");
       }
 
       let imageUrl = null;
@@ -58,7 +59,7 @@ export default function UploadProduct() {
         imageUrl = data.publicUrl;
       }
 
-      // 2. Insert product WITH the seller_id
+      // 2. Insert product WITH the correct seller_id
       const { error: dbError } = await supabase.from('products').insert({
         title: title, 
         description: description, 
