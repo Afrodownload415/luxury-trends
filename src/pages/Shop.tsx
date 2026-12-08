@@ -4,6 +4,7 @@ import { Menu, X, ShoppingCart, Search } from 'lucide-react';
 import { supabase } from '../supabase';
 import { useAuth } from '../contexts/AuthContext';
 import { useCart } from '../contexts/CartContext';
+import Footer from '../components/Footer'; // <-- IMPORT FOOTER
 
 interface Product {
   id: string;
@@ -26,7 +27,6 @@ export default function Shop() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('');
 
@@ -42,8 +42,13 @@ export default function Shop() {
     async function fetchProducts() {
       setLoading(true);
       let query = supabase.from('products').select('*').eq('status', 'approved');
-      if (selectedCategory) query = query.eq('category_id', selectedCategory);
-      if (searchQuery) query = query.ilike('title', `%${searchQuery}%`);
+
+      if (selectedCategory) {
+        query = query.eq('category_id', selectedCategory);
+      }
+      if (searchQuery) {
+        query = query.ilike('title', `%${searchQuery}%`);
+      }
 
       const { data, error } = await query;
       if (!error && data) setProducts(data);
@@ -55,7 +60,7 @@ export default function Shop() {
   }, [selectedCategory, searchQuery]);
 
   return (
-    <div className="bg-[#FAF7F0] min-h-screen font-sans text-gray-900">
+    <div className="bg-[#FAF7F0] min-h-screen font-sans text-gray-900 flex flex-col">
       <header className="flex justify-between items-center px-8 py-6 border-b border-gray-200 relative">
         <Link to="/" className="flex items-center">
           <img src="/logo.png" alt="Luxury Trends" className="h-10 md:h-14 w-auto object-contain" />
@@ -110,7 +115,7 @@ export default function Shop() {
         )}
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 md:px-8 py-12">
+      <main className="flex-grow max-w-7xl mx-auto px-4 md:px-8 py-12 w-full">
         <h1 className="text-4xl font-serif mb-4 text-center">The Shop</h1>
         <p className="text-center text-gray-600 mb-10">Discover premium fashion, beauty and lifestyle products.</p>
         
@@ -169,6 +174,8 @@ export default function Shop() {
           </div>
         )}
       </main>
+
+      <Footer /> {/* <-- FOOTER ADDED */}
     </div>
   );
 }

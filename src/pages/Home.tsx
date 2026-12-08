@@ -23,14 +23,12 @@ export default function Home() {
           <img src="/logo.png" alt="Luxury Trends" className="h-10 md:h-14 w-auto object-contain" />
         </Link>
         
-        {/* Desktop Nav */}
         <nav className="hidden md:flex space-x-8 text-sm font-medium">
           <Link to="/shop" className="hover:text-[#C6A667]">Shop</Link>
           <Link to="/sellers" className="hover:text-[#C6A667]">Sellers</Link>
           <Link to="/about" className="hover:text-[#C6A667]">About</Link>
         </nav>
         
-        {/* Desktop Auth & Cart Button */}
         <div className="hidden md:flex items-center space-x-6">
           <Link to="/cart" className="relative hover:text-[#C6A667] transition">
             <ShoppingCart size={24} />
@@ -57,7 +55,6 @@ export default function Home() {
           )}
         </div>
 
-        {/* Mobile Menu Button */}
         <button 
           className="md:hidden text-gray-900" 
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
@@ -65,7 +62,6 @@ export default function Home() {
           {isMobileMenuOpen ? <X size={28} /> : <Menu size={28} />}
         </button>
 
-        {/* Mobile Dropdown Menu */}
         {isMobileMenuOpen && (
           <div className="absolute top-full left-0 w-full bg-[#FAF7F0] border-b border-gray-200 flex flex-col p-4 space-y-4 shadow-md z-50 md:hidden">
             <Link to="/shop" onClick={() => setIsMobileMenuOpen(false)} className="text-sm font-medium">Shop</Link>
@@ -94,29 +90,30 @@ export default function Home() {
       </header>
 
       {/* Hero Section */}
-      <section className="flex-grow flex flex-col items-center justify-center text-center px-4 py-32 bg-[#F5EFE6]">
-        <p className="text-[#C6A667] tracking-[0.3em] uppercase text-sm mb-4">
-          Ghana & Worldwide
-        </p>
-        <h2 className="text-5xl md:text-7xl font-serif max-w-3xl leading-tight">
-          Luxury That Speaks <br />
-          <span className="text-[#C6A667] italic">Your Language</span>
-        </h2>
-        <p className="mt-6 text-gray-600 max-w-lg">
-          Discover premium fashion, beauty and lifestyle products from vetted sellers.
-        </p>
-        <div className="mt-10 flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 w-full sm:w-auto px-4">
-          <Link to="/shop" className="bg-[#C6A667] text-white px-8 py-3 tracking-wide hover:bg-[#B5955A] transition w-full sm:w-auto text-center">
-            Shop Now
-          </Link>
-          <Link to="/login" className="border border-black px-8 py-3 tracking-wide hover:bg-black hover:text-white transition w-full sm:w-auto text-center">
-            Become a Seller
-          </Link>
-        </div>
-      </section>
+      <main className="flex-grow">
+        <section className="flex flex-col items-center justify-center text-center px-4 py-32 bg-[#F5EFE6]">
+          <p className="text-[#C6A667] tracking-[0.3em] uppercase text-sm mb-4">
+            Ghana & Worldwide
+          </p>
+          <h2 className="text-5xl md:text-7xl font-serif max-w-3xl leading-tight">
+            Luxury That Speaks <br />
+            <span className="text-[#C6A667] italic">Your Language</span>
+          </h2>
+          <p className="mt-6 text-gray-600 max-w-lg">
+            Discover premium fashion, beauty and lifestyle products from vetted sellers.
+          </p>
+          <div className="mt-10 flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 w-full sm:w-auto px-4">
+            <Link to="/shop" className="bg-[#C6A667] text-white px-8 py-3 tracking-wide hover:bg-[#B5955A] transition w-full sm:w-auto text-center">
+              Shop Now
+            </Link>
+            <Link to="/login" className="border border-black px-8 py-3 tracking-wide hover:bg-black hover:text-white transition w-full sm:w-auto text-center">
+              Become a Seller
+            </Link>
+          </div>
+        </section>
+      </main>
 
-      {/* Footer Component */}
-      <Footer />
+      <Footer /> {/* <-- FOOTER ADDED */}
     </div>
   );
 }
